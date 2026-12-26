@@ -1,27 +1,27 @@
-"""
-galIMVmini Theme and Styling Engine.
-Faithful implementation of galIMV's Lobe Hub Neo Design System:
-- Deep obsidian / zinc dark mode (#09090b, #121215, #18181b)
-- Specular hairline card borders (#27272a / rgba(255,255,255,0.08))
-- Pure vector aesthetics (zero emojis, Tabler icons)
-- Elimination of all Windows native white/gray frames and backgrounds
-- Signature Lobe accents (Lobe Blue, Purple, Emerald, Orange, Rose, Zinc)
-"""
+"""Qt Widgets styling and persisted appearance for galIMVmini."""
 
 from dataclasses import dataclass
 import weakref
-from typing import Dict, List, Tuple
+from typing import Dict
 
 from .storage import application_settings
-from .design import DESIGN, METRICS, text_on, readable_accent
+from .design import DESIGN
 from PyQt6.QtGui import QColor
 
 ACCENT_DEFINITIONS={a["name"]:a for a in DESIGN["accents"]}
 LOBE_ACCENTS: Dict[str,str]={name:a["hex"] for name,a in ACCENT_DEFINITIONS.items()}
+DEFAULT_ACCENT = next(a["name"] for a in DESIGN["accents"] if a["key"] == DESIGN["defaultAccent"])
+TONES = {tone["id"]: tone for tone in DESIGN["tones"]}
 
 def normalize_accent_name(name):
     candidate="Lobe "+name[8:] if name.startswith("GestArt ") else name
-    return candidate if candidate in LOBE_ACCENTS else "Lobe Blue"
+    return candidate if candidate in LOBE_ACCENTS else DEFAULT_ACCENT
+
+
+def tone_surface(color, canvas, undertone):
+    channels = [QColor(value).getRgb()[:3] for value in (color, canvas, undertone)]
+    return QColor(*(max(0, min(255, value - base + tone))
+                    for value, base, tone in zip(*channels))).name()
 
 @dataclass
 class ThemeColors:
@@ -59,8 +59,10 @@ class ThemeManager:
     def __init__(self):
         self._settings = application_settings()
         self.is_dark = self._settings.value("theme_is_dark", True, type=bool)
-        saved_accent = str(self._settings.value("theme_accent", "Lobe Blue"))
+        saved_accent = str(self._settings.value("theme_accent", DEFAULT_ACCENT))
         self.accent_name = normalize_accent_name(saved_accent)
+        saved_tone = self._settings.value("theme_tone", DESIGN["defaultTone"], type=str)
+        self.tone_id = saved_tone if saved_tone in TONES else DESIGN["defaultTone"]
         if self.accent_name != saved_accent:
             self._settings.setValue("theme_accent",self.accent_name)
             self._settings.sync()
@@ -97,10 +99,14 @@ class ThemeManager:
             self._notify()
 
     def toggle_dark_light(self):
-        self.is_dark = not self.is_dark
-        self._settings.setValue("theme_is_dark", self.is_dark)
-        self._settings.sync()
-        self._notify()
+        self.set_theme(not self.is_dark)
+
+    def set_tone(self, tone_id):
+        if tone_id in TONES:
+            self.tone_id = tone_id
+            self._settings.setValue("theme_tone", tone_id)
+            self._settings.sync()
+            self._notify()
 
     def _notify(self):
         self._listeners=[ref for ref in self._listeners if ref() is not None]
@@ -111,18 +117,24 @@ class ThemeManager:
                 except RuntimeError:pass # A Qt widget may already have been destroyed.
 
     def get_colors(self) -> ThemeColors:
-        p = DESIGN["colors"]["dark" if self.is_dark else "light"]
-        definition=ACCENT_DEFINITIONS.get(self.accent_name,ACCENT_DEFINITIONS["Lobe Blue"])
-        accent=definition.get("dark" if self.is_dark else "light",definition["hex"])
+        mode = "dark" if self.is_dark else "light"
+        p = DESIGN["colors"][mode]
+        definition = ACCENT_DEFINITIONS[self.accent_name]
+        accent = definition[mode]
+        canvas = TONES[self.tone_id][mode]
+        surface, card, raised, field, border = (
+            tone_surface(p[name], p["canvas"], canvas)
+            for name in ("surface", "card", "raised", "input", "border")
+        )
         hover=QColor(accent).lighter(108).name() if self.is_dark else QColor(accent).darker(106).name()
         pressed=QColor(accent).darker(112).name()
         rgb=tuple(int(accent[i:i+2],16) for i in (1,3,5))
         return ThemeColors(is_dark=self.is_dark,accent_name=self.accent_name,
             accent=accent,accent_hover=hover,accent_pressed=pressed,
             accent_subtle=f"rgba({rgb[0]}, {rgb[1]}, {rgb[2]}, {0.18 if self.is_dark else 0.10})",
-            accent_ink=text_on(accent),accent_text=readable_accent(accent,p["card"]),
-            bg_app=p["canvas"],bg_surface=p["surface"],bg_card=p["card"],bg_elevated=p["raised"],bg_input=p["input"],
-            border_subtle=p["border"],border_active=accent,border_specular=p["border"],
+            accent_ink=definition[mode+"Ink"],accent_text=definition[mode+"Text"],
+            bg_app=canvas,bg_surface=surface,bg_card=card,bg_elevated=raised,bg_input=field,
+            border_subtle=border,border_active=accent,border_specular=border,
             text_primary=p["text"],text_secondary=p["secondary"],text_muted=p["muted"],
             scroll_track="transparent",scroll_handle=p["scroll"],scroll_handle_hover=p["secondary"])
 
@@ -132,19 +144,19 @@ class ThemeManager:
         QMainWindow, QDialog {{
             background-color: {c.bg_app};
             color: {c.text_primary};
-            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            font-family: "Segoe UI";
             font-size: 13px;
         }}
         
         QWidget {{
             color: {c.text_primary};
             font-size: 13px;
-            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            font-family: "Segoe UI";
         }}
 
         /* ToolBar */
         QToolBar {{
-            background-color: {c.bg_surface};
+            background: {c.bg_surface};
             border-bottom: 1px solid {c.border_subtle};
             padding: 8px 12px;
             spacing: 8px;
@@ -397,7 +409,7 @@ class ThemeManager:
             background-color: {c.bg_surface}; color: {c.text_primary};
             selection-background-color: {c.bg_elevated}; selection-color: {c.text_primary};
         }}
-        QStackedWidget#inspectorStack {{ background-color: {c.bg_surface}; }}
+        QStackedWidget#inspectorStack {{ background: {c.bg_surface}; }}
         QLabel#inspectorHeading {{ font-size: 16px; font-weight: 600; padding: 0px; }}
         /* ToolTip */
         QToolTip {{

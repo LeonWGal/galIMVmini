@@ -26,10 +26,11 @@ from PyQt6.QtGui import (
 try:
     from core.design import METRICS
     from core.storage import application_settings
-    from core.theme import ThemeManager, LOBE_ACCENTS, ACCENT_DEFINITIONS
+    from core.theme import ThemeManager, DEFAULT_ACCENT, ACCENT_DEFINITIONS
     from core.metadata import MetadataReader, ImageMetadata
     from core.icons import get_tabler_icon
     from core.i18n import I18nManager, LOCALES
+    from ui.appearance import AppearanceDialog
     from ui.brand_badge import BrandBadge
     from ui.image_canvas import ImageCanvas
     from ui.prompt_card import PromptCardView
@@ -38,10 +39,11 @@ try:
 except ImportError:
     from galIMVmini.core.design import METRICS
     from galIMVmini.core.storage import application_settings
-    from galIMVmini.core.theme import ThemeManager, LOBE_ACCENTS, ACCENT_DEFINITIONS
+    from galIMVmini.core.theme import ThemeManager, DEFAULT_ACCENT, ACCENT_DEFINITIONS
     from galIMVmini.core.metadata import MetadataReader, ImageMetadata
     from galIMVmini.core.icons import get_tabler_icon
     from galIMVmini.core.i18n import I18nManager, LOCALES
+    from galIMVmini.ui.appearance import AppearanceDialog
     from galIMVmini.ui.brand_badge import BrandBadge
     from galIMVmini.ui.image_canvas import ImageCanvas
     from galIMVmini.ui.prompt_card import PromptCardView
@@ -246,22 +248,10 @@ class MainWindow(QMainWindow):
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         tb.addWidget(spacer)
 
-        # Accent Palette Menu (compact 28x28)
         self._palette_btn = QToolButton(self)
-        self._palette_btn.setToolTip("Цветовой акцент Lobe")
         self._palette_btn.setFixedSize(METRICS["control"], METRICS["control"])
         self._palette_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._palette_menu = QMenu(self)
-        self._palette_actions={}
-        for group,title in (("lobe","Lobe — 12"),):
-            self._palette_menu.addSection(title)
-            for name,definition in ACCENT_DEFINITIONS.items():
-                if definition.get("group","classic")!=group:continue
-                act=QAction(name,self);act.setCheckable(True)
-                act.triggered.connect(lambda checked,n=name:ThemeManager.get_instance().set_accent(n))
-                self._palette_menu.addAction(act);self._palette_actions[name]=act
-        self._palette_btn.setMenu(self._palette_menu)
-        self._palette_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._palette_btn.clicked.connect(self.open_appearance)
         tb.addWidget(self._palette_btn)
 
         # Dark/Light Toggle (compact 28x28)
@@ -317,6 +307,10 @@ class MainWindow(QMainWindow):
         open_shortcut.setShortcut(QKeySequence.StandardKey.Open)
         open_shortcut.triggered.connect(self.browse_file)
         self.addAction(open_shortcut)
+        appearance_shortcut = QAction(self)
+        appearance_shortcut.setShortcut(QKeySequence("Ctrl+,"))
+        appearance_shortcut.triggered.connect(self.open_appearance)
+        self.addAction(appearance_shortcut)
         recent_shortcut = QAction(self)
         recent_shortcut.setShortcut(QKeySequence("Ctrl+H"))
         recent_shortcut.triggered.connect(self._recent_btn.showMenu)
@@ -436,7 +430,9 @@ class MainWindow(QMainWindow):
         self._export_btn.setText(i18n.tr("toolbar.export", "Экспорт"))
         self._export_btn.setToolTip(self._shortcut_tooltip(i18n.tr("toolbar.export", "Экспортировать метаданные"),"Ctrl+E"))
 
-        self._palette_btn.setToolTip(i18n.tr("toolbar.palette", "Цветовой акцент Lobe"))
+        appearance = i18n.tr("settings.tab_appearance", "Appearance")
+        self._palette_btn.setAccessibleName(appearance)
+        self._palette_btn.setToolTip(appearance + " (Ctrl+,)")
         self._theme_btn.setToolTip(i18n.tr("toolbar.theme", "Переключить тему (Светлая / Тёмная)"))
         self._lang_btn.setToolTip(i18n.tr("toolbar.language", "Язык интерфейса (20 языков)"))
         self._inspector_btn.setToolTip(i18n.tr("toolbar.inspector", "Показать/скрыть инспектор (I)"))
@@ -468,12 +464,6 @@ class MainWindow(QMainWindow):
         QApplication.instance().setStyleSheet(ThemeManager.get_instance().get_application_stylesheet())
         self._apply_accent_icon(c.accent_name)
         
-        for name,action in self._palette_actions.items():
-            definition=ACCENT_DEFINITIONS[name]
-            color=definition.get("dark" if c.is_dark else "light",definition["hex"])
-            action.setIcon(get_tabler_icon("palette",color,18))
-            action.setChecked(name==c.accent_name)
-
         self._brand.update_theme(c)
 
         # Tabler vector icons strictly matching functions
@@ -487,7 +477,7 @@ class MainWindow(QMainWindow):
         self._zoom_in_btn.setIcon(get_tabler_icon("zoom-in", icon_color, 18))
         self._copy_prompt_btn.setIcon(get_tabler_icon("copy", icon_color, 18))
         self._export_btn.setIcon(get_tabler_icon("download", icon_color, 18))
-        self._palette_btn.setIcon(get_tabler_icon("palette", icon_color, 18))
+        self._palette_btn.setIcon(get_tabler_icon("settings", icon_color, 18))
         self._theme_btn.setIcon(get_tabler_icon("sun" if c.is_dark else "moon", icon_color, 18))
         self._lang_btn.setIcon(get_tabler_icon("world", icon_color, 18))
         self._inspector_btn.setIcon(get_tabler_icon("panel-right", c.accent_text if self._inspector_btn.isChecked() else icon_color, 18))
@@ -506,9 +496,12 @@ class MainWindow(QMainWindow):
                 }}
             """)
 
+    def open_appearance(self):
+        AppearanceDialog(self).exec()
+
     def _apply_accent_icon(self, accent_name: str):
         """Keep the application/window icon in sync with the selected Lobe accent."""
-        definition=ACCENT_DEFINITIONS.get(accent_name,ACCENT_DEFINITIONS["Lobe Blue"])
+        definition=ACCENT_DEFINITIONS.get(accent_name,ACCENT_DEFINITIONS[DEFAULT_ACCENT])
         resources=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","resources"))
         candidate=os.path.join(resources,"accent-icons",definition["key"]+".ico")
         icon=QIcon(candidate)

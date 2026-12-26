@@ -15,6 +15,7 @@ from core.icons import get_tabler_icon
 from core.theme import ThemeManager,LOBE_ACCENTS
 from core.i18n import I18nManager
 from ui.main_window import MainWindow
+from ui.appearance import AppearanceDialog
 from ui.prompt_card import ParamBadge
 
 app=QApplication.instance() or QApplication([])
@@ -33,9 +34,11 @@ class UnifiedInterfaceTests(unittest.TestCase):
     def test_svg_catalog_and_optional_sibling_qml_use_identical_tokens(self):
         other=ROOT.parent/'galIMV/resources/ui/design.json'
         if other.exists():
-            self.assertEqual(DESIGN,json.loads(other.read_text(encoding='utf-8')))
+            sibling = json.loads(other.read_text(encoding='utf-8'))
+            for key in ('colors', 'accents', 'tones', 'icons'):
+                self.assertEqual(DESIGN[key], sibling[key])
             js=(ROOT.parent/'galIMV/qml/DesignSystem.js').read_text(encoding='utf-8')
-            self.assertEqual(DESIGN,json.loads(js.split('var design = ',1)[1].split(';\nfunction rgb',1)[0]))
+            self.assertEqual(sibling,json.loads(js.split('var design = ',1)[1].split(';\nfunction rgb',1)[0]))
         for name in DESIGN['icons']:
             self.assertFalse(get_tabler_icon(name).pixmap(18,18).isNull(),name)
     def test_gestart_lobe_palette_matches_both_theme_variants(self):
@@ -43,21 +46,51 @@ class UnifiedInterfaceTests(unittest.TestCase):
         imported=[a for a in DESIGN['accents'] if a.get('group')=='lobe']
         self.assertEqual(len(imported),12)
         self.assertEqual(len(DESIGN['accents']),12)
-        self.assertEqual(set(self.window._palette_actions),{a['name'] for a in imported})
+        dialog = AppearanceDialog(self.window)
+        self.assertEqual(set(dialog.accents.buttons),{a['name'] for a in imported})
         self.assertTrue(all(a['name']=='Lobe '+original['label'] for original,a in zip(source,imported)))
         theme=ThemeManager.get_instance()
         for original,accent in zip(source,imported):
             self.assertEqual(accent['hex'],original['color'])
             for dark in (True,False):
                 theme.set_theme(dark,accent['name'])
-                self.assertEqual(theme.get_colors().accent,original['black' if dark else 'white'])
-                self.assertTrue(self.window._palette_actions[accent['name']].isChecked())
+                self.assertEqual(theme.get_colors().accent, accent['dark' if dark else 'light'])
+                self.assertTrue(dialog.accents.buttons[accent['name']].isChecked())
         theme.set_accent('Lobe Gold')
         self.assertEqual(ThemeManager().accent_name,'Lobe Gold')
+        dialog.close()
+
+    def test_appearance_keyboard_palette_and_persistence(self):
+        manager = ThemeManager.get_instance()
+        self.assertEqual(manager.accent_name, "Lobe Lime")
+        dialog = AppearanceDialog(self.window)
+        dialog.show()
+        app.processEvents()
+        dark = dialog.themes.buttons["dark"]
+        dark.setFocus()
+        QTest.keyClick(dark, Qt.Key.Key_Left)
+        self.assertFalse(manager.is_dark)
+        orange = dialog.accents.buttons["Lobe Orange"]
+        self.assertIn("#f88c13", orange.toolTip())
+        lime = dialog.accents.buttons["Lobe Lime"]
+        lime.setFocus()
+        QTest.keyClick(lime, Qt.Key.Key_Tab)
+        self.assertEqual(dialog.focusWidget(), dialog.tones.buttons["zinc"])
+        zinc = dialog.tones.buttons["zinc"]
+        QTest.keyClick(zinc, Qt.Key.Key_Right)
+        QTest.keyClick(dialog.focusWidget(), Qt.Key.Key_Return)
+        self.assertEqual(manager.tone_id, "charcoal")
+        QTest.qWait(200)
+        self.assertEqual(dialog.themes.indicator.geometry(), dialog.themes.buttons["light"].geometry())
+        self.assertFalse(hasattr(dialog, "glass"))
+        self.assertNotIn("gradient", manager.get_application_stylesheet().lower())
+        saved = ThemeManager()
+        self.assertEqual(saved.tone_id, "charcoal")
+        dialog.close()
 
     def test_saved_accent_names_migrate_to_current_palette(self):
         settings=ThemeManager.get_instance()._settings
-        for saved,expected in (("GestArt Gold","Lobe Gold"),("Lobe Cyan","Lobe Cyan"),("Monochrome Zinc","Lobe Blue")):
+        for saved,expected in (("GestArt Gold","Lobe Gold"),("Lobe Cyan","Lobe Cyan"),("Monochrome Zinc","Lobe Lime")):
             settings.setValue("theme_accent",saved);settings.sync()
             theme=ThemeManager()
             self.assertEqual(theme.accent_name,expected)

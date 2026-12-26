@@ -1,8 +1,8 @@
-<h1 align="center">galIMV Image Metadata Viewer</h1>
+<h1 align="center">galIMVmini 2.0.0</h1>
 
 <p align="center">mini · Single-image inspector · Python / PyQt6<br /><strong>English</strong> · <a href="README.ru.md">Русский</a></p>
 
-![galIMV mini image canvas and inspector in the dark theme](docs/screenshots/readme/en/viewer-dark.png)
+![galIMVmini · Graphite · Purple](docs/screenshots/readme/en/viewer-dark.png)
 
 <p align="center">
   <img src="docs/assets/badges/python.svg" alt="Python 3" height="26" />
@@ -21,7 +21,7 @@ Open an AI image and read its prompt, generation parameters, and embedded metada
 
 ## Start with an image
 
-Download the [Windows x64 release](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0). Choose the standalone EXE or extract the portable ZIP; Python is included. For source code, see [Run from source](#run-from-source).
+Download the [previous Windows x64 build (1.2.0)](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0). Choose the standalone EXE or extract the portable ZIP; Python is included. For version 2.0.0, see [Run from source](#run-from-source).
 
 1. Open the standalone EXE, or open `galIMVmini.exe` from the portable folder. In the project, it is in `dist/galIMVmini/`. The Python runtime is included.
 2. Select **Open** (`Ctrl+O`) or drop an image onto the canvas. Its preview and metadata appear together.
@@ -45,9 +45,9 @@ The parser reads Automatic1111-style parameters, ComfyUI graphs, NovelAI JSON, P
 
 ## Keep the interface consistent
 
-Choose a dark or light theme and one of 12 Lobe accents. The application icon follows the selected accent. The contour mark, typography, and Tabler icons match galIMV; mini uses opaque surfaces and a compact single-image layout.
+Open Appearance from the toolbar or press `Ctrl+,`. Choose a theme, one of 12 Lobe accents, and one of eight undertones. The application icon follows the selected accent. Panels use solid colors without glass or aurora effects. The first screenshot pairs Graphite with Purple. The one below pairs Cool alabaster with Blue.
 
-![galIMV mini light theme with opaque panels](docs/screenshots/readme/en/viewer-light.png)
+![galIMVmini · Cool alabaster · Blue](docs/screenshots/readme/en/viewer-light.png)
 
 ## Useful shortcuts
 

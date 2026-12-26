@@ -24,7 +24,7 @@ def main():
     # Enable high DPI
     app = QApplication(sys.argv)
     app.setApplicationName("galIMVmini")
-    app.setApplicationVersion("1.2.0")
+    app.setApplicationVersion("2.0.0")
     app.setOrganizationName("LeonWGal")
     app.setFont(QFont("Segoe UI", 9))
 

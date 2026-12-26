@@ -1,8 +1,8 @@
-<h1 align="center">galIMV Image Metadata Viewer</h1>
+<h1 align="center">galIMVmini 2.0.0</h1>
 
 <p align="center">mini · Инспектор одного изображения · Python / PyQt6<br /><a href="README.md">English</a> · <strong>Русский</strong></p>
 
-![Холст и инспектор galIMV mini в тёмной теме](docs/screenshots/readme/ru/viewer-dark.png)
+![galIMVmini · Графит · Purple](docs/screenshots/readme/ru/viewer-dark.png)
 
 <p align="center">
   <img src="docs/assets/badges/python.svg" alt="Python 3" height="26" />
@@ -19,11 +19,11 @@
 
 Откройте AI-изображение и изучите его промпт, параметры генерации и встроенные метаданные в одном окне. Холст и инспектор расположены рядом: проверяйте детали и копируйте нужные значения.
 
-[Windows x64 · v1.2.0](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0)
+[Предыдущая сборка для Windows x64 · v1.2.0](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0)
 
 ## Начните с изображения
 
-Нужна подготовленная Windows-сборка. Для исходников см. [инструкцию запуска](#запустите-из-исходников).
+Для версии 2.0.0 см. [инструкцию запуска](#запустите-из-исходников).
 
 1. Откройте `galIMVmini.exe` из portable-папки. В проекте она находится в `dist/galIMVmini/`. Python входит в комплект.
 2. Нажмите **Открыть** (`Ctrl+O`) или перетащите изображение на холст. Превью и метаданные появятся рядом.
@@ -47,9 +47,9 @@
 
 ## Выберите общее оформление
 
-Светлая и тёмная темы используют 12 акцентов Lobe. Иконка программы меняет цвет вместе с акцентом. Контурный знак, типографика и иконки Tabler совпадают с galIMV; mini использует непрозрачные поверхности и компактный режим одного изображения.
+Откройте настройки оформления через кнопку на панели или `Ctrl+,`. Выберите тему, один из 12 акцентов Lobe и один из 8 подтонов. Иконка программы меняет цвет вместе с акцентом. Панели используют сплошную заливку без стекла и авроры. На верхнем снимке выбран «Графит» с акцентом Purple, ниже — «Холодный алебастр» с Blue.
 
-![Светлая тема galIMV mini с непрозрачными панелями](docs/screenshots/readme/ru/viewer-light.png)
+![galIMVmini · Холодный алебастр · Blue](docs/screenshots/readme/ru/viewer-light.png)
 
 ## Полезные сочетания
 
