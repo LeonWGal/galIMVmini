@@ -21,7 +21,7 @@ Open an AI image and read its prompt, generation parameters, and embedded metada
 
 ## Start with an image
 
-Download the [previous Windows x64 build (1.2.0)](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0). Choose the standalone EXE or extract the portable ZIP; Python is included. For version 2.0.0, see [Run from source](#run-from-source).
+**Windows x64 · 2.0.0** · [EXE](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/galIMVmini-2.0.0-Windows-x64-Portable.exe) · [ZIP](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/galIMVmini-2.0.0-Windows-x64-Portable.zip) · [SHA-256](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/SHA256SUMS.txt)
 
 1. Open the standalone EXE, or open `galIMVmini.exe` from the portable folder. In the project, it is in `dist/galIMVmini/`. The Python runtime is included.
 2. Select **Open** (`Ctrl+O`) or drop an image onto the canvas. Its preview and metadata appear together.

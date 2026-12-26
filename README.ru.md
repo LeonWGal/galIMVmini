@@ -19,11 +19,11 @@
 
 Откройте AI-изображение и изучите его промпт, параметры генерации и встроенные метаданные в одном окне. Холст и инспектор расположены рядом: проверяйте детали и копируйте нужные значения.
 
-[Предыдущая сборка для Windows x64 · v1.2.0](https://github.com/LeonWGal/galIMVmini/releases/tag/v1.2.0)
+**Windows x64 · 2.0.0** · [EXE](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/galIMVmini-2.0.0-Windows-x64-Portable.exe) · [ZIP](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/galIMVmini-2.0.0-Windows-x64-Portable.zip) · [SHA-256](https://github.com/LeonWGal/galIMVmini/releases/download/v2.0.0/SHA256SUMS.txt)
 
 ## Начните с изображения
 
-Для версии 2.0.0 см. [инструкцию запуска](#запустите-из-исходников).
+Для запуска из исходников см. [инструкцию запуска](#запустите-из-исходников).
 
 1. Откройте `galIMVmini.exe` из portable-папки. В проекте она находится в `dist/galIMVmini/`. Python входит в комплект.
 2. Нажмите **Открыть** (`Ctrl+O`) или перетащите изображение на холст. Превью и метаданные появятся рядом.
